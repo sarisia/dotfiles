@@ -7,7 +7,7 @@
 # Install
 
 ```
-$ curl -L boot.sarisia.cc | bash
+curl -L boot.sarisia.cc | bash
 ```
 
 # Structure
