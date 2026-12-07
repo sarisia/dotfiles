@@ -27,16 +27,26 @@ write_state() {
     printf '%s' "$1" > "$state_file"
 }
 
+cost_summary() {
+    local re='"total_cost_usd"[[:space:]]*:[[:space:]]*([0-9.eE+-]+)'
+    [[ $input =~ $re ]] && printf '$%.2f' "${BASH_REMATCH[1]}"
+}
+
+export LC_ALL=C
+
 case "$1" in
     "")
-        state=$(read_state) || exit 0
-        printf -v now '%(%s)T' -1
-        # Toggled per second; relies on statusLine.refreshInterval = 1 (its minimum).
-        if [ "$state" = question ]; then
-            (( now % 2 )) && printf '\033[31;1m ? QUESTION ? \033[0m\n' || printf '\033[97;41;1m ? QUESTION ? \033[0m\n'
-        else
-            (( now % 2 )) && printf '\033[32;1m ✓ DONE ✓ \033[0m\n' || printf '\033[30;42;1m ✓ DONE ✓ \033[0m\n'
+        badge=""
+        if state=$(read_state); then
+            printf -v now '%(%s)T' -1
+            # Toggled per second; relies on statusLine.refreshInterval = 1 (its minimum).
+            if [ "$state" = question ]; then
+                (( now % 2 )) && badge='\033[31;1m ? QUESTION ? \033[0m  ' || badge='\033[97;41;1m ? QUESTION ? \033[0m  '
+            else
+                (( now % 2 )) && badge='\033[32;1m ✓ DONE ✓ \033[0m  ' || badge='\033[30;42;1m ✓ DONE ✓ \033[0m  '
+            fi
         fi
+        printf "$badge%s\n" "$(cost_summary)"
         ;;
     ask)
         if [ -f "$release_file" ]; then
