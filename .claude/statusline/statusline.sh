@@ -40,7 +40,11 @@ case "$1" in
         if state=$(read_state); then
             printf -v now '%(%s)T' -1
             # Toggled per second; relies on statusLine.refreshInterval = 1 (its minimum).
-            if [ "$state" = question ]; then
+            if [ "$state" = question:ack ]; then
+                badge='\033[2m ? QUESTION ? \033[0m  '
+            elif [ "$state" = done:ack ]; then
+                badge='\033[2m ✓ DONE ✓ \033[0m  '
+            elif [ "$state" = question ]; then
                 (( now % 2 )) && badge='\033[31;1m ? QUESTION ? \033[0m  ' || badge='\033[97;41;1m ? QUESTION ? \033[0m  '
             else
                 (( now % 2 )) && badge='\033[32;1m ✓ DONE ✓ \033[0m  ' || badge='\033[30;42;1m ✓ DONE ✓ \033[0m  '
@@ -67,9 +71,19 @@ case "$1" in
         write_state done
         ;;
     clear)
-        if [ "$(field hook_event_name)" = UserPromptSubmit ] && [ "$(read_state)" = question ]; then
-            mkdir -p "$state_dir"
-            : > "$release_file"
+        if [ "$(field hook_event_name)" = UserPromptSubmit ]; then
+            state=$(read_state)
+            if [ "$state" = question ]; then
+                mkdir -p "$state_dir"
+                : > "$release_file"
+            fi
+            case "$(field prompt)" in
+                a|ack)
+                    [ -n "$state" ] && write_state "${state%:ack}:ack"
+                    printf '%s\n' '{"decision":"block","reason":"Acknowledged.","hookSpecificOutput":{"hookEventName":"UserPromptSubmit","suppressOriginalPrompt":true}}'
+                    exit 0
+                    ;;
+            esac
         fi
         rm -f "$state_file"
         ;;
