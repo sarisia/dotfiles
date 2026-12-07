@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Usage:
+#   statusline.sh                      render the status line (statusLine.command)
+#   statusline.sh question|done|clear  mark what this session is waiting on the user for (hooks)
+#   statusline.sh ask                  PreToolUse for AskUserQuestion: defer the dialog until the user replies
+
+state_dir="${TMPDIR:-/tmp}/claude-waiting-$(id -u)"
+
+input=$(cat)
+
+# Minimal top-level string field lookup; avoids depending on jq.
+field() {
+    local re="\"$1\"[[:space:]]*:[[:space:]]*\"([^\"]*)\""
+    [[ $input =~ $re ]] && printf '%s' "${BASH_REMATCH[1]}"
+}
+
+session_id=$(field session_id)
+state_file="$state_dir/${session_id:-unknown}"
+release_file="$state_file.release"
+
+read_state() {
+    [ -f "$state_file" ] && cat "$state_file"
+}
+
+write_state() {
+    mkdir -p "$state_dir"
+    printf '%s' "$1" > "$state_file"
+}
+
+case "$1" in
+    "")
+        state=$(read_state) || exit 0
+        printf -v now '%(%s)T' -1
+        # Toggled per second; relies on statusLine.refreshInterval = 1 (its minimum).
+        if [ "$state" = question ]; then
+            (( now % 2 )) && printf '\033[31;1m ? QUESTION ? \033[0m\n' || printf '\033[97;41;1m ? QUESTION ? \033[0m\n'
+        else
+            (( now % 2 )) && printf '\033[32;1m ✓ DONE ✓ \033[0m\n' || printf '\033[30;42;1m ✓ DONE ✓ \033[0m\n'
+        fi
+        ;;
+    ask)
+        if [ -f "$release_file" ]; then
+            rm -f "$release_file"
+            exit 0
+        fi
+        write_state question
+        printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"The user may be away, and the question dialog would hide the status line that alerts them. Do not retry now. End your turn with one short line saying a question is waiting. When the user replies (e.g. \"go ahead\"), call AskUserQuestion again with the same questions."}}'
+        ;;
+    question)
+        # idle_prompt fires after Stop has already marked "done"; auth_success needs no answer.
+        case "$(field notification_type)" in idle_prompt|auth_success) exit 0 ;; esac
+        write_state question
+        ;;
+    done)
+        rm -f "$release_file"
+        [ "$(read_state)" = question ] && exit 0
+        write_state done
+        ;;
+    clear)
+        if [ "$(field hook_event_name)" = UserPromptSubmit ] && [ "$(read_state)" = question ]; then
+            mkdir -p "$state_dir"
+            : > "$release_file"
+        fi
+        rm -f "$state_file"
+        ;;
+esac

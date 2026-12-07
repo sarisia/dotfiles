@@ -4,6 +4,8 @@
 !/opencode.jsonc
 !/settings.json
 !/keybindings.json
+!/statusline
+!/statusline/**
 !/skills
 !/skills/**
 !/agents

@@ -40,6 +40,7 @@ link .claude/settings.json
 link .claude/CLAUDE.md
 link .claude/keybindings.json
 link .claude/skills
+link .claude/statusline
 
 link .codex/config.toml
 
