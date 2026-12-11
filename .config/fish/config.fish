@@ -18,6 +18,8 @@ set color_git_dirty_bg ffb05c
 set color_git_dirty_str 000000
 set color_git_bg 5cffb6
 set color_git_str 000000
+set color_dotfiles_bg ff7b7b
+set color_dotfiles_str 000000
 
 # alias
 alias ll="ls -l"
@@ -35,3 +37,10 @@ end
 # vscode integration
 string match -q "$TERM_PROGRAM" "vscode"
 and . (code --locate-shell-integration-path fish)
+
+# dotfiles update check (throttled by dot_check itself), shown by fish_prompt
+if status is-interactive; and type -q dot_check
+    function __dot_check --on-event fish_prompt
+        dot_check
+    end
+end

@@ -1,0 +1,50 @@
+#!/bin/bash
+# Usage:
+#   dot_check          if the last fetch is 5+ minutes old, fetch origin in the
+#                      background and refresh the behind count
+#   dot_check --fetch  fetch now, in the foreground
+#   dot_check --local  refresh the behind count without fetching
+#
+# The count lands in $state/behind (absent when up to date); fish_prompt and
+# the Claude Code statusline read it.
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+mkdir -p "$state"
+
+update_count() {
+    local n
+    n=$(git rev-list --count 'HEAD..@{upstream}' 2>/dev/null) || return
+    if [ "$n" -gt 0 ]; then
+        printf '%s' "$n" > "$state/behind.$$" && mv "$state/behind.$$" "$state/behind"
+    else
+        rm -f "$state/behind"
+    fi
+}
+
+case "${1:-}" in
+    "")
+        last=0
+        [ -s "$state/last_fetch" ] && last=$(<"$state/last_fetch")
+        now=$(date +%s)
+        (( now - last >= 300 )) || exit 0
+        # Stamped before detaching so callers racing in right behind us skip.
+        printf '%s' "$now" > "$state/last_fetch"
+        nohup "$0" --fetch >/dev/null 2>&1 &
+        ;;
+    --fetch)
+        cd ~/dotfiles || exit 1
+        upstream=$(git rev-parse --abbrev-ref '@{upstream}') || exit 1
+        to=
+        command -v timeout >/dev/null && to="timeout 30"
+        # Anonymous HTTPS with the global config off: skips the insteadOf rewrite
+        # to SSH, so the 1Password agent never prompts.
+        GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 \
+            $to git fetch -q https://github.com/sarisia/dotfiles.git \
+            "+refs/heads/${upstream#*/}:refs/remotes/$upstream" || exit 1
+        update_count
+        ;;
+    --local)
+        cd ~/dotfiles || exit 1
+        update_count
+        ;;
+esac

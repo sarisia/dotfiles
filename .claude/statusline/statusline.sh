@@ -32,6 +32,13 @@ cost_summary() {
     [[ $input =~ $re ]] && printf '$%.2f' "${BASH_REMATCH[1]}"
 }
 
+dot_state="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+
+dotfiles_summary() {
+    local n
+    [ -s "$dot_state/behind" ] && n=$(<"$dot_state/behind") && printf '  \033[1;48;2;255;123;123;38;2;0;0;0m dotfiles ↓%s \033[0m' "$n"
+}
+
 export LC_ALL=C
 
 case "$1" in
@@ -50,7 +57,9 @@ case "$1" in
                 (( now % 2 )) && badge='\033[32;1m ✓ DONE ✓ \033[0m  ' || badge='\033[30;42;1m ✓ DONE ✓ \033[0m  '
             fi
         fi
-        printf "$badge%s\n" "$(cost_summary)"
+        # Long-lived sessions may never show a fish prompt; dot_check throttles itself.
+        "$HOME/dotfiles/scripts/dot_check" >/dev/null 2>&1
+        printf "$badge%s%b\n" "$(cost_summary)" "$(dotfiles_summary)"
         ;;
     ask)
         if [ -f "$release_file" ]; then

@@ -17,3 +17,4 @@ git stash push --include-untracked --message "dot_update: $(date +%F_%T)"
 git reset --hard '@{upstream}'
 
 ./install.sh
+./scripts/dot_check --local

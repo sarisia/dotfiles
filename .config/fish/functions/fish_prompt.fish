@@ -53,6 +53,8 @@ set -q color_status_jobs_bg; or set -g color_status_jobs_bg black
 set -q color_status_jobs_str; or set -g color_status_jobs_str cyan
 set -q color_status_private_bg; or set -g color_status_private_bg black
 set -q color_status_private_str; or set -g color_status_private_str purple
+set -q color_dotfiles_bg; or set -g color_dotfiles_bg yellow
+set -q color_dotfiles_str; or set -g color_dotfiles_str black
 
 # ===========================
 # Git settings
@@ -290,6 +292,20 @@ function prompt_status -d "the symbols for a non zero exit status, root and back
     end
 end
 
+function prompt_dotfiles -d "Display commits the dotfiles repo is behind origin (see dot_check)"
+    set -l state_home ~/.local/state
+    test -n "$XDG_STATE_HOME"; and set state_home $XDG_STATE_HOME
+    set -l f $state_home/dotfiles/behind
+    if test -s $f
+      read -l n < $f
+      # prompt_segment can't do bold, so open the segment empty and print the text here.
+      prompt_segment $color_dotfiles_bg $color_dotfiles_str
+      set_color --bold
+      echo -n "dotfiles ↓$n "
+      set_color normal
+    end
+end
+
 # ===========================
 # Apply theme
 # ===========================
@@ -297,6 +313,7 @@ end
 function fish_prompt
   set -g RETVAL $status
   prompt_status
+  prompt_dotfiles
   prompt_virtual_env
   prompt_user
   prompt_dir

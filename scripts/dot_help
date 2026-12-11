@@ -5,6 +5,7 @@ set -e
 cat << EOF
 Available scripts:
     dot_authkey: sync ~/.ssh/authorized_keys to github.com/sarisia.keys
+    dot_check: check origin for dotfiles updates (shown in prompt / statusline)
     dot_github_no_ssh: disable GitHub force ssh transport
     dot_gitsign: enable git commit signing with SSH key
     dot_homebrew: install homebrew
