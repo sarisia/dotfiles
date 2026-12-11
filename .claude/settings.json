@@ -8,22 +8,6 @@
     "defaultMode": "bypassPermissions"
   },
   "model": "opus[1m]",
-  "effortLevel": "high",
-  "awaySummaryEnabled": false,
-  "showClearContextOnPlanAccept": false,
-  "tui": "fullscreen",
-  "autoMemoryEnabled": false,
-  "skipDangerousModePermissionPrompt": true,
-  "autoCompactEnabled": false,
-  "remoteControlAtStartup": true,
-  "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
-  "statusLine": {
-    "type": "command",
-    "command": "bash ~/.claude/statusline/statusline.sh",
-    "padding": 0,
-    "refreshInterval": 1
-  },
   "hooks": {
     "Stop": [
       {
@@ -96,5 +80,26 @@
       }
     ]
   },
-  "workspaceTrustEnabled": false
+  "statusLine": {
+    "type": "command",
+    "command": "bash ~/.claude/statusline/statusline.sh",
+    "padding": 0,
+    "refreshInterval": 1
+  },
+  "effortLevel": "high",
+  "awaySummaryEnabled": false,
+  "showClearContextOnPlanAccept": false,
+  "tui": "fullscreen",
+  "autoMemoryEnabled": false,
+  "skipDangerousModePermissionPrompt": true,
+  "autoCompactEnabled": false,
+  "remoteControlAtStartup": true,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "workspaceTrustEnabled": false,
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  }
 }
