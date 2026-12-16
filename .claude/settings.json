@@ -87,6 +87,9 @@
     "refreshInterval": 1
   },
   "effortLevel": "high",
+  "worktree": {
+    "baseRef": "head"
+  },
   "awaySummaryEnabled": false,
   "showClearContextOnPlanAccept": false,
   "tui": "fullscreen",

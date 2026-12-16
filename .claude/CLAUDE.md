@@ -47,3 +47,23 @@
 - ALWAYS lead a plan with a short numbered `## Steps` list (one line per step, no
   details), then `---`, then one detailed section per step. Keep the top list scannable;
   put file paths, code and verification in the sections.
+
+## Worktrees
+
+- Before your FIRST file modification in a git repo, move into a worktree with
+  `EnterWorktree`, unless the session is already in one (cwd under `.claude/worktrees/`),
+  I said to work in place, or the repo is `~/dotfiles` (live config is symlinked from its
+  main checkout).
+- One worktree per session: I run several sessions against the same repo. ALWAYS create a
+  fresh worktree with no name argument. NEVER enter an existing worktree you didn't
+  create in this session unless I tell you to.
+- Before creating the worktree, check the main checkout's root for `.worktreeinclude`. If
+  it's missing, STOP and ask me to initialize it first. Propose contents from the
+  gitignored files that exist there (`git status --ignored --porcelain`), e.g. `.env`,
+  `node_modules/`, `vendor/`. Name ignored directories directly; `**/` patterns don't
+  reach into them. Always copy dependency dirs; NEVER use `worktree.symlinkDirectories`,
+  since sessions change deps independently. Write the file only after I confirm.
+- After entering, tell me the worktree path and branch.
+- When the work is done, leave with `ExitWorktree`. Choose remove ONLY if `git status`
+  is clean and the branch has no unpushed/unmerged commits; otherwise keep it and say
+  so. Never remove a worktree holding uncommitted work.

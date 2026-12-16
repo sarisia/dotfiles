@@ -11,3 +11,5 @@
 # git worktree
 .worktrees
 worktrees
+
+**/.claude/settings.local.json
