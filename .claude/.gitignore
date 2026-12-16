@@ -8,6 +8,8 @@
 !/statusline/**
 !/skills
 !/skills/**
+/skills/.trash/
+/skills/synced/
 !/agents
 !/agents/**
 !/commands
