@@ -36,8 +36,11 @@
 ## Tools
 
 - NEVER git add or commit unless explicitly asked. It confuses reviewer.
-- NEVER hit real/external APIs (e.g. `curl`). Service-specific CLIs (`gh`, `glab`) are
-  fine, EXCEPT `aws` and `cdk` which are STRICTLY PROHIBITED.
+- NEVER hit real/external APIs (e.g. `curl`). Service-specific CLIs (`gh`, `glab`, `aws`,
+  `cdk`, ...) are fine. Always use them carefully, with special care especially for
+  write operations (create, update, delete, deploy): double-check the target,
+  account/profile and region. Ask me first when it's destructive, irreversible, or
+  touches shared/production resources.
 - WebFetch / WebSearch are fine for docs and reference lookup.
 
 ## Planning
