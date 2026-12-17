@@ -26,17 +26,24 @@ Target: `$ARGUMENTS` if given, otherwise the worktree's base branch.
 3. **Require a clean tree.** `git status --porcelain` must be empty. If not, stop and list
    the changes. Do NOT commit or stash them.
 4. **Check there is something to land.** If `git rev-list --count <target>..<branch>` is 0,
-   report that and skip to step 7.
+   report that and skip to step 6.
 5. **Rebase** with `git rebase <target>`. On conflicts, follow the `rebase` skill's rules:
    never drop changes from either side. If a conflict's intent is unclear,
    `git rebase --abort` and ask.
-6. **Fast-forward the target without checking it out.** Find where it is checked out:
-   `git worktree list --porcelain` (look for `branch refs/heads/<target>`).
+6. **Leave the worktree.** The harness refuses git commands that touch another checkout
+   while the session is isolated in a worktree, so record what you need first:
+   `<wt>` = `git rev-parse --show-toplevel`, `<main>` = the first `worktree` entry of
+   `git worktree list --porcelain`, and where `<target>` is checked out (look for
+   `branch refs/heads/<target>`). Then `ExitWorktree` with keep: remove only works for a
+   worktree entered by name in this session, and it must not drop `<branch>` before landing.
+7. **Fast-forward the target without checking it out.**
    - Checked out at `<path>`: `git -C <path> merge --ff-only <branch>`.
-   - Not checked out: `git fetch . <branch>:<target>`.
+   - Not checked out: `git -C <main> fetch . <branch>:<target>`.
    If either refuses (target moved, or local changes at `<path>` would be overwritten),
-   stop and report. NEVER use `--force`, `git branch -f`, `reset`, or a non-ff merge.
-7. **Clean up.** Verify `git merge-base --is-ancestor <branch> <target>`, then leave with
-   `ExitWorktree` (remove). If `<branch>` still exists, delete it with `git branch -D <branch>`.
-8. **Report** the target, its new tip (`git log --oneline -1 <target>`), and the commits
+   stop and report; the worktree is still there. NEVER use `--force`, `git branch -f`,
+   `reset`, or a non-ff merge.
+8. **Clean up.** Verify `git -C <main> merge-base --is-ancestor <branch> <target>`, then
+   `git -C <main> worktree remove <wt>` (no `--force`; if it refuses, stop and report) and
+   `git -C <main> branch -D <branch>`.
+9. **Report** the target, its new tip (`git log --oneline -1 <target>`), and the commits
    landed. Do NOT push.
