@@ -58,8 +58,9 @@
   I said to work in place, or the repo is `~/dotfiles` (live config is symlinked from its
   main checkout).
 - One worktree per session: I run several sessions against the same repo. ALWAYS create a
-  fresh worktree with no name argument. NEVER enter an existing worktree you didn't
-  create in this session unless I tell you to.
+  fresh worktree, named with a short kebab-case slug of the task (e.g. `fix-login-redirect`).
+  If that name already exists as a worktree or branch, append `-2`, `-3`, ... NEVER enter
+  an existing worktree you didn't create in this session unless I tell you to.
 - Before creating the worktree, check the main checkout's root for `.worktreeinclude`. If
   it's missing, STOP and ask me to initialize it first. Propose contents from the
   gitignored files that exist there (`git status --ignored --porcelain`), e.g. `.env`,
