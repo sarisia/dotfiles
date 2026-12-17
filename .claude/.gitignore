@@ -6,6 +6,8 @@
 !/keybindings.json
 !/statusline
 !/statusline/**
+!/hooks
+!/hooks/**
 !/skills
 !/skills/**
 /skills/.trash/

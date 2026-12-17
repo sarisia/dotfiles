@@ -61,12 +61,25 @@
   fresh worktree, named with a short kebab-case slug of the task (e.g. `fix-login-redirect`).
   If that name already exists as a worktree or branch, append `-2`, `-3`, ... NEVER enter
   an existing worktree you didn't create in this session unless I tell you to.
-- Before creating the worktree, check the main checkout's root for `.worktreeinclude`. If
-  it's missing, STOP and ask me to initialize it first. Propose contents from the
-  gitignored files that exist there (`git status --ignored --porcelain`), e.g. `.env`,
-  `node_modules/`, `vendor/`. Name ignored directories directly; `**/` patterns don't
-  reach into them. Always copy dependency dirs; NEVER use `worktree.symlinkDirectories`,
-  since sessions change deps independently. Write the file only after I confirm.
+- Before creating the worktree, check the main checkout for both `.worktreeinclude` and
+  `worktree.symlinkDirectories` in the repo-level `.claude/settings.json` (a value in
+  `.claude/settings.local.json` doesn't count). If either is missing, STOP and ask me to
+  initialize it first.
+  Propose contents from the gitignored files that exist there
+  (`git status --ignored --porcelain`):
+  - Dependency dirs (`node_modules`, `vendor`, `.venv`, nested ones like
+    `packages/*/node_modules` listed one by one) → `symlinkDirectories` in
+    `.claude/settings.json`. `[]` if there are none.
+  - Everything else (`.env`, local config) → `.worktreeinclude`. Name ignored directories
+    directly; `**/` patterns don't reach into them. Never list a dir in both.
+  Copy instead of symlink when a tool rejects deps resolving outside the project root
+  (e.g. Turbopack, Vite `fs.allow`). Write the files only after I confirm.
+- Copy-on-write dependencies: symlinked by default, copied before the first write. A
+  symlinked dependency dir is the main checkout's copy, shared by every session. Before
+  changing deps (editing a manifest/lockfile, running any install/add/remove/update), if
+  the dir is a symlink, replace it with a real copy: `rm <dir> && cp -a <main>/<dir> <dir>`
+  (recreate `.venv` instead; its scripts hold absolute paths). The `cow-deps` hook
+  blocks install commands while a symlink remains.
 - After entering, tell me the worktree path and branch.
 - When the work is done, leave with `ExitWorktree`. Choose remove ONLY if `git status`
   is clean and the branch has no unpushed/unmerged commits; otherwise keep it and say
